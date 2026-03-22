@@ -1,0 +1,1618 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Termômetro do Comportamento - Meu Humor Diário</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --green: #4ade80;
+            --blue: #60a5fa;
+            --yellow: #facc15;
+            --orange: #fb923c;
+            --red: #f87171;
+            --purple: #a78bfa;
+            --pink: #f472b6;
+        }
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .app-container {
+            max-width: 500px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+            position: relative;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            padding: 20px;
+            text-align: center;
+            color: white;
+            position: relative;
+        }
+
+        .header h1 {
+            font-size: 1.5rem;
+            font-weight: 800;
+            margin-bottom: 5px;
+        }
+
+        .header p {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        /* Botão de Emergência Flutuante */
+        .emergency-btn {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 70px;
+            height: 70px;
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+            border-radius: 50%;
+            border: none;
+            color: white;
+            font-size: 30px;
+            cursor: pointer;
+            box-shadow: 0 4px 20px rgba(239, 68, 68, 0.5);
+            z-index: 999;
+            animation: pulse 2s infinite;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .emergency-btn:hover {
+            animation: none;
+            transform: scale(1.15);
+        }
+
+        /* Modal de Respiração */
+        .breathing-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.9);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+        }
+
+        .breathing-modal.active {
+            display: flex;
+        }
+
+        .breathing-circle {
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #60a5fa 0%, #3b82f6 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 60px;
+            color: white;
+            animation: breathe 8s infinite ease-in-out;
+            box-shadow: 0 0 60px rgba(59, 130, 246, 0.6);
+        }
+
+        @keyframes breathe {
+            0%, 100% { transform: scale(1); opacity: 0.8; }
+            50% { transform: scale(1.5); opacity: 1; }
+        }
+
+        .breathing-text {
+            color: white;
+            font-size: 1.5rem;
+            margin-top: 30px;
+            font-weight: 700;
+            text-align: center;
+        }
+
+        .breathing-instruction {
+            color: rgba(255,255,255,0.8);
+            font-size: 1rem;
+            margin-top: 10px;
+            text-align: center;
+        }
+
+        .close-breathing {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 1rem;
+        }
+
+        /* Seção de Nome */
+        .name-section {
+            padding: 20px;
+            background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+            text-align: center;
+        }
+
+        .name-input-container {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .name-input {
+            padding: 12px 20px;
+            border: 3px solid #f59e0b;
+            border-radius: 25px;
+            font-size: 1.1rem;
+            font-family: 'Nunito', sans-serif;
+            text-align: center;
+            outline: none;
+            width: 200px;
+        }
+
+        .name-input:focus {
+            border-color: #d97706;
+            box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.3);
+        }
+
+        .name-display {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #92400e;
+        }
+
+        .avatar-section {
+            padding: 20px;
+            background: #f8fafc;
+            text-align: center;
+        }
+
+        .avatar-display {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            margin: 0 auto 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 50px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            transition: transform 0.3s;
+            cursor: pointer;
+        }
+
+        .avatar-display:hover {
+            transform: scale(1.1);
+        }
+
+        .avatar-selector {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 10px;
+        }
+
+        .avatar-option {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: #e2e8f0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 25px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 3px solid transparent;
+        }
+
+        .avatar-option:hover, .avatar-option.selected {
+            transform: scale(1.2);
+            border-color: #667eea;
+            background: #c7d2fe;
+        }
+
+        .main-content {
+            padding: 20px;
+        }
+
+        /* Score Display */
+        .score-section {
+            background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%);
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .score-display {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .score-item {
+            text-align: center;
+        }
+
+        .score-number {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: #059669;
+        }
+
+        .score-label {
+            font-size: 0.9rem;
+            color: #047857;
+            font-weight: 600;
+        }
+
+        .streak-display {
+            background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+            padding: 15px 25px;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .streak-number {
+            font-size: 2rem;
+            font-weight: 800;
+            color: #d97706;
+        }
+
+        .thermometer-section {
+            background: linear-gradient(to bottom, #f0f9ff, #e0f2fe);
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        .thermometer-title {
+            text-align: center;
+            font-weight: 700;
+            color: #1e40af;
+            margin-bottom: 20px;
+            font-size: 1.1rem;
+        }
+
+        .thermometer-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+        }
+
+        .thermometer-tube {
+            width: 80px;
+            height: 300px;
+            background: #e2e8f0;
+            border-radius: 40px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: inset 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .thermometer-fill {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 20%;
+            background: linear-gradient(to top, var(--green) 0%, var(--blue) 25%, var(--yellow) 50%, var(--orange) 75%, var(--red) 100%);
+            border-radius: 0 0 40px 40px;
+            transition: height 0.5s ease;
+        }
+
+        .thermometer-bulb {
+            position: absolute;
+            bottom: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 100px;
+            background: var(--green);
+            border-radius: 50%;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            transition: background 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+        }
+
+        .levels-container {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .level-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 15px;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: white;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .level-item:hover, .level-item.active {
+            transform: translateX(5px);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+        }
+
+        .level-item.active {
+            border: 3px solid currentColor;
+        }
+
+        .level-color {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .level-info h4 {
+            font-size: 0.9rem;
+            margin-bottom: 2px;
+        }
+
+        .level-info p {
+            font-size: 0.75rem;
+            color: #64748b;
+        }
+
+        .emotions-section {
+            margin-bottom: 20px;
+        }
+
+        .section-title {
+            font-weight: 700;
+            color: #374151;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .emotions-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+        }
+
+        .emotion-btn {
+            aspect-ratio: 1;
+            border: none;
+            border-radius: 15px;
+            background: white;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            font-size: 30px;
+        }
+
+        .emotion-btn span {
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: #4b5563;
+        }
+
+        .emotion-btn:hover, .emotion-btn.selected {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+        }
+
+        .emotion-btn.selected {
+            background: #dbeafe;
+            border: 2px solid #3b82f6;
+        }
+
+        .controls-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .control-card {
+            background: white;
+            border-radius: 15px;
+            padding: 15px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        .control-icon {
+            font-size: 35px;
+            margin-bottom: 8px;
+        }
+
+        .control-title {
+            font-weight: 700;
+            color: #374151;
+            font-size: 0.9rem;
+            margin-bottom: 10px;
+        }
+
+        .sleep-indicator, .food-indicator {
+            display: flex;
+            justify-content: center;
+            gap: 5px;
+        }
+
+        .indicator-dot {
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            background: #e2e8f0;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+        }
+
+        .indicator-dot.active {
+            background: #60a5fa;
+            transform: scale(1.2);
+        }
+
+        .indicator-dot.sleep-active {
+            background: #818cf8;
+        }
+
+        .tasks-section {
+            background: white;
+            border-radius: 15px;
+            padding: 15px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+
+        .task-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            border-bottom: 1px solid #f1f5f9;
+            cursor: pointer;
+            transition: all 0.3s;
+            border-radius: 10px;
+        }
+
+        .task-item:hover {
+            background: #f8fafc;
+        }
+
+        .task-item:last-child {
+            border-bottom: none;
+        }
+
+        .task-checkbox {
+            width: 25px;
+            height: 25px;
+            border: 3px solid #cbd5e1;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+            font-size: 14px;
+            color: white;
+        }
+
+        .task-item.completed .task-checkbox {
+            background: #4ade80;
+            border-color: #4ade80;
+        }
+
+        .task-item.completed .task-text {
+            text-decoration: line-through;
+            color: #94a3b8;
+        }
+
+        .task-icon {
+            font-size: 24px;
+        }
+
+        .task-text {
+            flex: 1;
+            font-weight: 600;
+            color: #374151;
+        }
+
+        /* Calendário */
+        .calendar-section {
+            background: linear-gradient(135deg, #ede9fe 0%, #ddd6fe 100%);
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .calendar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .calendar-title {
+            font-weight: 700;
+            color: #5b21b6;
+            font-size: 1.1rem;
+        }
+
+        .calendar-nav {
+            background: white;
+            border: none;
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.2rem;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 5px;
+            text-align: center;
+        }
+
+        .calendar-day-header {
+            font-size: 0.7rem;
+            font-weight: 700;
+            color: #7c3aed;
+            padding: 5px;
+        }
+
+        .calendar-day {
+            aspect-ratio: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: white;
+            border-radius: 10px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+            padding: 5px;
+        }
+
+        .calendar-day:hover {
+            transform: scale(1.1);
+        }
+
+        .calendar-day.today {
+            border: 2px solid #7c3aed;
+            font-weight: 700;
+        }
+
+        .calendar-day.has-data {
+            background: #c4b5fd;
+        }
+
+        .calendar-day.selected {
+            background: #7c3aed;
+            color: white;
+        }
+
+        .day-score {
+            font-size: 0.6rem;
+            margin-top: 2px;
+        }
+
+        .day-mood {
+            font-size: 1rem;
+        }
+
+        /* Histórico */
+        .history-section {
+            background: linear-gradient(135deg, #fce7f3 0%, #fbcfe8 100%);
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 20px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .history-title {
+            font-weight: 700;
+            color: #be185d;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .history-item {
+            background: white;
+            border-radius: 12px;
+            padding: 12px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        .history-date {
+            font-size: 0.75rem;
+            color: #64748b;
+            font-weight: 600;
+        }
+
+        .history-mood {
+            font-size: 1.5rem;
+        }
+
+        .history-details {
+            flex: 1;
+        }
+
+        .history-score {
+            font-weight: 700;
+            color: #059669;
+            font-size: 1.2rem;
+        }
+
+        .history-level {
+            font-size: 0.7rem;
+            padding: 3px 8px;
+            border-radius: 10px;
+            display: inline-block;
+            margin-top: 3px;
+        }
+
+        .save-btn {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 15px;
+            font-size: 1.2rem;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .save-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+        }
+
+        .celebration {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            pointer-events: none;
+            z-index: 1000;
+        }
+
+        .confetti {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            animation: confetti-fall 3s ease-out forwards;
+        }
+
+        @keyframes confetti-fall {
+            0% {
+                transform: translateY(-100px) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(100vh) rotate(720deg);
+                opacity: 0;
+            }
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .stat-box {
+            background: rgba(255,255,255,0.5);
+            padding: 10px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 1.3rem;
+            font-weight: 800;
+            color: #7c3aed;
+        }
+
+        .stat-label {
+            font-size: 0.65rem;
+            color: #6d28d9;
+            margin-top: 3px;
+        }
+
+        @media (max-width: 480px) {
+            .emotions-grid {
+                grid-template-columns: repeat(4, 1fr);
+            }
+
+            .thermometer-container {
+                flex-direction: column;
+            }
+
+            .thermometer-tube {
+                height: 200px;
+            }
+
+            .controls-section {
+                grid-template-columns: 1fr;
+            }
+
+            .score-display {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Botão de Emergência -->
+    <button class="emergency-btn" onclick="openBreathing()" title="Preciso de ajuda! Respirar">
+        🆘
+    </button>
+
+    <!-- Modal de Respiração -->
+    <div class="breathing-modal" id="breathingModal">
+        <button class="close-breathing" onclick="closeBreathing()">✕ Fechar</button>
+        <div class="breathing-circle" id="breathingCircle">🌬️</div>
+        <div class="breathing-text" id="breathingText">Respire...</div>
+        <div class="breathing-instruction" id="breathingInstruction">Clique no círculo para ativar o som</div>
+    </div>
+
+    <div class="app-container">
+        <div class="header">
+            <h1>🌡️ Termômetro do Comportamento</h1>
+            <p>Como você está se sentindo hoje?</p>
+        </div>
+
+        <!-- Seção de Nome -->
+        <div class="name-section">
+            <div class="name-input-container">
+                <input type="text" class="name-input" id="childName" placeholder="Digite seu nome..." maxlength="15">
+                <button onclick="saveName()" style="padding: 12px 20px; background: #f59e0b; color: white; border: none; border-radius: 25px; font-weight: 700; cursor: pointer;">💾 Salvar</button>
+            </div>
+            <div class="name-display" id="nameDisplay" style="display: none; margin-top: 10px;">
+                Olá, <span id="displayedName"></span>! 👋
+            </div>
+        </div>
+
+        <div class="avatar-section">
+            <div class="avatar-display" id="currentAvatar">👧</div>
+            <p style="color: #64748b; font-size: 0.9rem; margin-bottom: 10px;">Escolha seu avatar:</p>
+            <div class="avatar-selector">
+                <div class="avatar-option selected" data-avatar="👧">👧</div>
+                <div class="avatar-option" data-avatar="👦">👦</div>
+                <div class="avatar-option" data-avatar="🧒">🧒</div>
+                <div class="avatar-option" data-avatar="👶">👶</div>
+                <div class="avatar-option" data-avatar="🦄">🦄</div>
+                <div class="avatar-option" data-avatar="🐯">🐯</div>
+                <div class="avatar-option" data-avatar="🦁">🦁</div>
+                <div class="avatar-option" data-avatar="🐼">🐼</div>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <!-- Score Section -->
+            <div class="score-section">
+                <div class="score-display">
+                    <div class="score-item">
+                        <div class="score-number" id="todayScore">0</div>
+                        <div class="score-label">Pontos Hoje</div>
+                    </div>
+                    <div class="streak-display">
+                        <span style="font-size: 2rem;">🔥</span>
+                        <div>
+                            <div class="streak-number" id="streakDays">0</div>
+                            <div style="font-size: 0.8rem; color: #b45309;">Dias Seguidos</div>
+                        </div>
+                    </div>
+                    <div class="score-item">
+                        <div class="score-number" id="totalScore">0</div>
+                        <div class="score-label">Total</div>
+                    </div>
+                </div>
+                <div class="stats-grid">
+                    <div class="stat-box">
+                        <div class="stat-value" id="greenDays">0</div>
+                        <div class="stat-label">Dias Verdes</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-value" id="tasksCompleted">0</div>
+                        <div class="stat-label">Tarefas Feitas</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-value" id="bestStreak">0</div>
+                        <div class="stat-label">Melhor Sequência</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Calendário -->
+            <div class="calendar-section">
+                <div class="calendar-header">
+                    <button class="calendar-nav" onclick="changeMonth(-1)">◀</button>
+                    <div class="calendar-title" id="calendarTitle">Março 2026</div>
+                    <button class="calendar-nav" onclick="changeMonth(1)">▶</button>
+                </div>
+                <div class="calendar-grid" id="calendarGrid">
+                    <!-- Gerado via JS -->
+                </div>
+            </div>
+
+            <div class="thermometer-section">
+                <div class="thermometer-title">🌈 Nível de Energia e Emoções</div>
+                <div class="thermometer-container">
+                    <div class="thermometer-tube">
+                        <div class="thermometer-fill" id="thermometerFill"></div>
+                        <div class="thermometer-bulb" id="thermometerBulb">😊</div>
+                    </div>
+
+                    <div class="levels-container">
+                        <div class="level-item active" data-level="1" data-color="#4ade80" data-emoji="😊" data-points="10" style="color: #4ade80;">
+                            <div class="level-color" style="background: #4ade80;"></div>
+                            <div class="level-info">
+                                <h4>🟢 Verde - Calmo</h4>
+                                <p>Estou bem e tranquilo (+10 pts)</p>
+                            </div>
+                        </div>
+
+                        <div class="level-item" data-level="2" data-color="#60a5fa" data-emoji="😌" data-points="8" style="color: #60a5fa;">
+                            <div class="level-color" style="background: #60a5fa;"></div>
+                            <div class="level-info">
+                                <h4>🔵 Azul - Bom</h4>
+                                <p>Me sinto feliz e relaxado (+8 pts)</p>
+                            </div>
+                        </div>
+
+                        <div class="level-item" data-level="3" data-color="#facc15" data-emoji="🤔" data-points="6" style="color: #eab308;">
+                            <div class="level-color" style="background: #facc15;"></div>
+                            <div class="level-info">
+                                <h4>🟡 Amarelo - Atenção</h4>
+                                <p>Estou um pouco agitado (+6 pts)</p>
+                            </div>
+                        </div>
+
+                        <div class="level-item" data-level="4" data-color="#fb923c" data-emoji="😤" data-points="4" style="color: #fb923c;">
+                            <div class="level-color" style="background: #fb923c;"></div>
+                            <div class="level-info">
+                                <h4>🟠 Laranja - Cuidado</h4>
+                                <p>Estou frustrado ou cansado (+4 pts)</p>
+                            </div>
+                        </div>
+
+                        <div class="level-item" data-level="5" data-color="#f87171" data-emoji="😡" data-points="2" style="color: #f87171;">
+                            <div class="level-color" style="background: #f87171;"></div>
+                            <div class="level-info">
+                                <h4>🔴 Vermelho - Pausa</h4>
+                                <p>Preciso de ajuda e carinho (+2 pts)</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="emotions-section">
+                <div class="section-title">
+                    <span>😊</span>
+                    Como estou me sentindo:
+                </div>
+                <div class="emotions-grid">
+                    <button class="emotion-btn" data-emotion="feliz" data-points="5">
+                        😄
+                        <span>Feliz</span>
+                    </button>
+                    <button class="emotion-btn" data-emotion="triste" data-points="3">
+                        😢
+                        <span>Triste</span>
+                    </button>
+                    <button class="emotion-btn" data-emotion="bravo" data-points="3">
+                        😠
+                        <span>Bravo</span>
+                    </button>
+                    <button class="emotion-btn" data-emotion="assustado" data-points="3">
+                        😨
+                        <span>Assustado</span>
+                    </button>
+                    <button class="emotion-btn" data-emotion="animado" data-points="5">
+                        🤩
+                        <span>Animado</span>
+                    </button>
+                    <button class="emotion-btn" data-emotion="cansado" data-points="2">
+                        😴
+                        <span>Cansado</span>
+                    </button>
+                    <button class="emotion-btn" data-emotion="preocupado" data-points="3">
+                        😰
+                        <span>Preocupado</span>
+                    </button>
+                    <button class="emotion-btn" data-emotion="calmo" data-points="5">
+                        😌
+                        <span>Calmo</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="controls-section">
+                <div class="control-card">
+                    <div class="control-icon">😴</div>
+                    <div class="control-title">Dormi bem?</div>
+                    <div class="sleep-indicator" id="sleepIndicator">
+                        <div class="indicator-dot" data-value="1" data-points="5">😴</div>
+                        <div class="indicator-dot" data-value="2" data-points="3">😪</div>
+                        <div class="indicator-dot" data-value="3" data-points="1">😫</div>
+                    </div>
+                    <p style="font-size: 0.7rem; color: #64748b; margin-top: 8px;">Clique para marcar</p>
+                </div>
+
+                <div class="control-card">
+                    <div class="control-icon">🍎</div>
+                    <div class="control-title">Alimentação</div>
+                    <div class="food-indicator" id="foodIndicator">
+                        <div class="indicator-dot" data-value="1" data-points="5">🥗</div>
+                        <div class="indicator-dot" data-value="2" data-points="4">🍎</div>
+                        <div class="indicator-dot" data-value="3" data-points="2">🍕</div>
+                    </div>
+                    <p style="font-size: 0.7rem; color: #64748b; margin-top: 8px;">Como comi hoje</p>
+                </div>
+            </div>
+
+            <div class="tasks-section">
+                <div class="section-title">
+                    <span>✅</span>
+                    Minhas Tarefas do Dia:
+                </div>
+                <div class="task-item" data-task="escovar" data-points="3">
+                    <div class="task-checkbox"></div>
+                    <div class="task-icon">🦷</div>
+                    <div class="task-text">Escovar os dentes</div>
+                </div>
+                <div class="task-item" data-task="arrumar" data-points="3">
+                    <div class="task-checkbox"></div>
+                    <div class="task-icon">🧸</div>
+                    <div class="task-text">Arrumar os brinquedos</div>
+                </div>
+                <div class="task-item" data-task="estudar" data-points="5">
+                    <div class="task-checkbox"></div>
+                    <div class="task-icon">📚</div>
+                    <div class="task-text">Fazer lição de casa</div>
+                </div>
+                <div class="task-item" data-task="banho" data-points="3">
+                    <div class="task-checkbox"></div>
+                    <div class="task-icon">🚿</div>
+                    <div class="task-text">Tomar banho</div>
+                </div>
+                <div class="task-item" data-task="agradecer" data-points="4">
+                    <div class="task-checkbox"></div>
+                    <div class="task-icon">🙏</div>
+                    <div class="task-text">Agradecer pelo dia</div>
+                </div>
+            </div>
+
+            <!-- Histórico -->
+            <div class="history-section">
+                <div class="history-title">
+                    <span>📊</span>
+                    Histórico dos Últimos Dias
+                </div>
+                <div id="historyList">
+                    <!-- Preenchido via JS -->
+                </div>
+            </div>
+
+            <button class="save-btn" onclick="saveDay()">
+                <span>💾</span>
+                <span>Salvar Meu Dia!</span>
+            </button>
+        </div>
+    </div>
+
+    <div class="celebration" id="celebration"></div>
+
+    <script>
+        // Estado do aplicativo
+        let currentState = {
+            name: '',
+            avatar: '👧',
+            level: 1,
+            emotion: null,
+            sleep: null,
+            food: null,
+            tasks: [],
+            date: new Date(),
+            points: 0
+        };
+
+        // Dados históricos (simulados - em produção viriam do backend)
+        let historyData = JSON.parse(localStorage.getItem('behaviorHistory')) || [];
+        let currentMonth = new Date();
+
+        // Audio context para som de respiração
+        let audioContext = null;
+        let oscillator = null;
+        let gainNode = null;
+        let isBreathing = false;
+
+        // Inicialização
+        document.addEventListener('DOMContentLoaded', () => {
+            loadSavedData();
+            renderCalendar();
+            renderHistory();
+            updateStats();
+        });
+
+        // Carregar dados salvos
+        function loadSavedData() {
+            const saved = localStorage.getItem('currentState');
+            if (saved) {
+                currentState = JSON.parse(saved);
+                document.getElementById('childName').value = currentState.name || '';
+                if (currentState.name) {
+                    document.getElementById('displayedName').textContent = currentState.name;
+                    document.getElementById('nameDisplay').style.display = 'block';
+                }
+                document.getElementById('currentAvatar').textContent = currentState.avatar;
+
+                // Restaurar seleções visuais
+                document.querySelectorAll('.avatar-option').forEach(o => {
+                    o.classList.toggle('selected', o.dataset.avatar === currentState.avatar);
+                });
+
+                if (currentState.level) {
+                    updateThermometer(currentState.level);
+                }
+
+                calculateTodayPoints();
+            }
+        }
+
+        // Salvar nome
+        function saveName() {
+            const name = document.getElementById('childName').value.trim();
+            if (name) {
+                currentState.name = name;
+                document.getElementById('displayedName').textContent = name;
+                document.getElementById('nameDisplay').style.display = 'block';
+                localStorage.setItem('currentState', JSON.stringify(currentState));
+
+                if (navigator.vibrate) navigator.vibrate(50);
+            }
+        }
+
+        // Seletor de Avatar
+        document.querySelectorAll('.avatar-option').forEach(option => {
+            option.addEventListener('click', function() {
+                document.querySelectorAll('.avatar-option').forEach(o => o.classList.remove('selected'));
+                this.classList.add('selected');
+                currentState.avatar = this.dataset.avatar;
+                document.getElementById('currentAvatar').textContent = currentState.avatar;
+                localStorage.setItem('currentState', JSON.stringify(currentState));
+            });
+        });
+
+        // Termômetro
+        document.querySelectorAll('.level-item').forEach(item => {
+            item.addEventListener('click', function() {
+                document.querySelectorAll('.level-item').forEach(i => i.classList.remove('active'));
+                this.classList.add('active');
+
+                const level = parseInt(this.dataset.level);
+                updateThermometer(level);
+                calculateTodayPoints();
+
+                if (navigator.vibrate) navigator.vibrate(50);
+            });
+        });
+
+        function updateThermometer(level) {
+            currentState.level = level;
+            const item = document.querySelector(`.level-item[data-level="${level}"]`);
+            const color = item.dataset.color;
+            const emoji = item.dataset.emoji;
+
+            const fill = document.getElementById('thermometerFill');
+            const bulb = document.getElementById('thermometerBulb');
+
+            fill.style.height = (level * 20) + '%';
+            bulb.style.background = color;
+            bulb.textContent = emoji;
+        }
+
+        // Emoções
+        document.querySelectorAll('.emotion-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.emotion-btn').forEach(b => b.classList.remove('selected'));
+                this.classList.add('selected');
+                currentState.emotion = this.dataset.emotion;
+                calculateTodayPoints();
+            });
+        });
+
+        // Sono
+        document.querySelectorAll('#sleepIndicator .indicator-dot').forEach(dot => {
+            dot.addEventListener('click', function() {
+                document.querySelectorAll('#sleepIndicator .indicator-dot').forEach(d => d.classList.remove('active', 'sleep-active'));
+                this.classList.add('active', 'sleep-active');
+                currentState.sleep = this.dataset.value;
+                calculateTodayPoints();
+            });
+        });
+
+        // Alimentação
+        document.querySelectorAll('#foodIndicator .indicator-dot').forEach(dot => {
+            dot.addEventListener('click', function() {
+                document.querySelectorAll('#foodIndicator .indicator-dot').forEach(d => d.classList.remove('active'));
+                this.classList.add('active');
+                currentState.food = this.dataset.value;
+                calculateTodayPoints();
+            });
+        });
+
+        // Tarefas
+        document.querySelectorAll('.task-item').forEach(task => {
+            task.addEventListener('click', function() {
+                this.classList.toggle('completed');
+                const taskId = this.dataset.task;
+
+                if (this.classList.contains('completed')) {
+                    if (!currentState.tasks.includes(taskId)) {
+                        currentState.tasks.push(taskId);
+                    }
+                    this.querySelector('.task-checkbox').innerHTML = '✓';
+                } else {
+                    currentState.tasks = currentState.tasks.filter(t => t !== taskId);
+                    this.querySelector('.task-checkbox').innerHTML = '';
+                }
+                calculateTodayPoints();
+            });
+        });
+
+        // Calcular pontos do dia
+        function calculateTodayPoints() {
+            let points = 0;
+
+            // Pontos do nível do termômetro
+            const levelItem = document.querySelector('.level-item.active');
+            if (levelItem) {
+                points += parseInt(levelItem.dataset.points) || 0;
+            }
+
+            // Pontos da emoção
+            const emotionBtn = document.querySelector('.emotion-btn.selected');
+            if (emotionBtn) {
+                points += parseInt(emotionBtn.dataset.points) || 0;
+            }
+
+            // Pontos do sono
+            const sleepDot = document.querySelector('#sleepIndicator .indicator-dot.active');
+            if (sleepDot) {
+                points += parseInt(sleepDot.dataset.points) || 0;
+            }
+
+            // Pontos da alimentação
+            const foodDot = document.querySelector('#foodIndicator .indicator-dot.active');
+            if (foodDot) {
+                points += parseInt(foodDot.dataset.points) || 0;
+            }
+
+            // Pontos das tarefas
+            document.querySelectorAll('.task-item.completed').forEach(task => {
+                points += parseInt(task.dataset.points) || 0;
+            });
+
+            currentState.points = points;
+            document.getElementById('todayScore').textContent = points;
+
+            return points;
+        }
+
+        // Salvar dia
+        function saveDay() {
+            const points = calculateTodayPoints();
+            const today = new Date().toISOString().split('T')[0];
+
+            // Verificar se já existe entrada para hoje
+            const existingIndex = historyData.findIndex(h => h.date === today);
+            const dayData = {
+                date: today,
+                name: currentState.name,
+                avatar: currentState.avatar,
+                level: currentState.level,
+                emotion: currentState.emotion,
+                sleep: currentState.sleep,
+                food: currentState.food,
+                tasks: [...currentState.tasks],
+                points: points,
+                timestamp: new Date().toISOString()
+            };
+
+            if (existingIndex >= 0) {
+                historyData[existingIndex] = dayData;
+            } else {
+                historyData.push(dayData);
+            }
+
+            // Salvar no localStorage
+            localStorage.setItem('behaviorHistory', JSON.stringify(historyData));
+            localStorage.setItem('currentState', JSON.stringify(currentState));
+            localStorage.setItem('lastSaveDate', today);
+
+            // Atualizar total
+            const total = historyData.reduce((sum, h) => sum + h.points, 0);
+            document.getElementById('totalScore').textContent = total;
+
+            // Calcular sequência
+            calculateStreak();
+
+            // Atualizar calendário e histórico
+            renderCalendar();
+            renderHistory();
+            updateStats();
+
+            // Celebração
+            celebrate();
+
+            // Feedback
+            if (navigator.vibrate) {
+                navigator.vibrate([100, 50, 100, 50, 100]);
+            }
+        }
+
+        // Calcular sequência de dias
+        function calculateStreak() {
+            let streak = 0;
+            let bestStreak = parseInt(localStorage.getItem('bestStreak')) || 0;
+
+            const sorted = [...historyData].sort((a, b) => new Date(b.date) - new Date(a.date));
+
+            if (sorted.length > 0) {
+                const today = new Date().toISOString().split('T')[0];
+                const yesterday = new Date(Date.now() - 86400000).toISOString().split('T')[0];
+
+                // Verificar se tem registro hoje ou ontem para manter sequência
+                const hasToday = sorted.some(h => h.date === today);
+                const hasYesterday = sorted.some(h => h.date === yesterday);
+
+                if (hasToday || hasYesterday) {
+                    streak = 1;
+                    let checkDate = new Date(hasToday ? today : yesterday);
+
+                    for (let i = 1; i < sorted.length; i++) {
+                        checkDate.setDate(checkDate.getDate() - 1);
+                        const checkStr = checkDate.toISOString().split('T')[0];
+                        if (sorted.some(h => h.date === checkStr)) {
+                            streak++;
+                        } else {
+                            break;
+                        }
+                    }
+                }
+            }
+
+            if (streak > bestStreak) {
+                bestStreak = streak;
+                localStorage.setItem('bestStreak', bestStreak);
+            }
+
+            document.getElementById('streakDays').textContent = streak;
+            document.getElementById('bestStreak').textContent = bestStreak;
+
+            return streak;
+        }
+
+        // Atualizar estatísticas
+        function updateStats() {
+            const greenDays = historyData.filter(h => h.level === 1).length;
+            const totalTasks = historyData.reduce((sum, h) => sum + (h.tasks ? h.tasks.length : 0), 0);
+            const total = historyData.reduce((sum, h) => sum + h.points, 0);
+
+            document.getElementById('greenDays').textContent = greenDays;
+            document.getElementById('tasksCompleted').textContent = totalTasks;
+            document.getElementById('totalScore').textContent = total;
+
+            calculateStreak();
+        }
+
+        // Renderizar calendário
+        function renderCalendar() {
+            const year = currentMonth.getFullYear();
+            const month = currentMonth.getMonth();
+
+            document.getElementById('calendarTitle').textContent = 
+                new Date(year, month).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
+
+            const firstDay = new Date(year, month, 1).getDay();
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+            const today = new Date().toISOString().split('T')[0];
+
+            let html = '';
+
+            // Cabeçalhos dos dias
+            const weekDays = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+            weekDays.forEach(day => {
+                html += `<div class="calendar-day-header">${day}</div>`;
+            });
+
+            // Espaços vazios antes do primeiro dia
+            for (let i = 0; i < firstDay; i++) {
+                html += '<div></div>';
+            }
+
+            // Dias do mês
+            for (let day = 1; day <= daysInMonth; day++) {
+                const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                const dayData = historyData.find(h => h.date === dateStr);
+
+                let classes = 'calendar-day';
+                if (dateStr === today) classes += ' today';
+                if (dayData) classes += ' has-data';
+
+                let content = `<div>${day}</div>`;
+                if (dayData) {
+                    const emojis = ['', '😊', '😌', '🤔', '😤', '😡'];
+                    content += `<div class="day-mood">${emojis[dayData.level] || '📝'}</div>`;
+                    content += `<div class="day-score">${dayData.points}pts</div>`;
+                }
+
+                html += `<div class="${classes}" onclick="viewDay('${dateStr}')">${content}</div>`;
+            }
+
+            document.getElementById('calendarGrid').innerHTML = html;
+        }
+
+        function changeMonth(delta) {
+            currentMonth.setMonth(currentMonth.getMonth() + delta);
+            renderCalendar();
+        }
+
+        function viewDay(dateStr) {
+            const dayData = historyData.find(h => h.date === dateStr);
+            if (dayData) {
+                alert(`📅 ${dateStr}\n\n` +
+                      `Nível: ${['', '🟢 Verde', '🔵 Azul', '🟡 Amarelo', '🟠 Laranja', '🔴 Vermelho'][dayData.level]}\n` +
+                      `Emoção: ${dayData.emotion || 'Não registrada'}\n` +
+                      `Tarefas: ${dayData.tasks ? dayData.tasks.length : 0}\n` +
+                      `Pontos: ${dayData.points}`);
+            }
+        }
+
+        // Renderizar histórico
+        function renderHistory() {
+            const sorted = [...historyData].sort((a, b) => new Date(b.date) - new Date(a.date)).slice(0, 10);
+
+            let html = '';
+            sorted.forEach(day => {
+                const date = new Date(day.date).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' });
+                const emojis = ['', '😊', '😌', '🤔', '😤', '😡'];
+                const colors = ['', '#4ade80', '#60a5fa', '#facc15', '#fb923c', '#f87171'];
+
+                html += `
+                    <div class="history-item">
+                        <div class="history-date">${date}</div>
+                        <div class="history-mood">${emojis[day.level] || '📝'}</div>
+                        <div class="history-details">
+                            <div style="font-size: 0.8rem; color: #374151;">
+                                ${day.tasks ? day.tasks.length : 0} tarefas • ${day.emotion || 'Sem emoção'}
+                            </div>
+                            <span class="history-level" style="background: ${colors[day.level]}20; color: ${colors[day.level]};">
+                                ${['', 'Calmo', 'Bom', 'Atenção', 'Cuidado', 'Pausa'][day.level]}
+                            </span>
+                        </div>
+                        <div class="history-score">${day.points}pts</div>
+                    </div>
+                `;
+            });
+
+            if (sorted.length === 0) {
+                html = '<div style="text-align: center; color: #be185d; padding: 20px;">📭 Nenhum registro ainda. Salve seu primeiro dia!</div>';
+            }
+
+            document.getElementById('historyList').innerHTML = html;
+        }
+
+        // Celebração
+        function celebrate() {
+            const celebration = document.getElementById('celebration');
+            const colors = ['#f87171', '#fb923c', '#facc15', '#4ade80', '#60a5fa', '#a78bfa', '#f472b6'];
+
+            for (let i = 0; i < 50; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti';
+                confetti.style.left = Math.random() * 100 + '%';
+                confetti.style.background = colors[Math.floor(Math.random() * colors.length)];
+                confetti.style.animationDelay = Math.random() * 2 + 's';
+                confetti.style.borderRadius = Math.random() > 0.5 ? '50%' : '0';
+                celebration.appendChild(confetti);
+
+                setTimeout(() => confetti.remove(), 3000);
+            }
+
+            // Som de celebração simples
+            playCelebrationSound();
+        }
+
+        // Botão de Emergência - Respiração
+        function openBreathing() {
+            document.getElementById('breathingModal').classList.add('active');
+            startBreathingExercise();
+        }
+
+        function closeBreathing() {
+            document.getElementById('breathingModal').classList.remove('active');
+            stopBreathingSound();
+        }
+
+        function startBreathingExercise() {
+            const circle = document.getElementById('breathingCircle');
+            const text = document.getElementById('breathingText');
+            const instruction = document.getElementById('breathingInstruction');
+
+            // Ativar som ao clicar no círculo
+            circle.onclick = () => {
+                if (!isBreathing) {
+                    playBreathingSound();
+                    instruction.textContent = 'Siga a respiração do círculo...';
+                }
+            };
+
+            // Ciclo de respiração visual
+            let phase = 0;
+            const phases = [' Inspire... ', ' Segure... ', ' Expire... ', ' Aguarde... '];
+            const emojis = ['🌬️', '🫁', '💨', '✨'];
+
+            setInterval(() => {
+                text.textContent = phases[phase];
+                circle.textContent = emojis[phase];
+                phase = (phase + 1) % 4;
+            }, 2000);
+        }
+
+        // Som de respiração (onda sinusoidal)
+        function playBreathingSound() {
+            if (!audioContext) {
+                audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            }
+
+            isBreathing = true;
+
+            // Criar oscilador para som suave
+            oscillator = audioContext.createOscillator();
+            gainNode = audioContext.createGain();
+
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+
+            oscillator.frequency.value = 200; // Frequência suave
+            oscillator.type = 'sine';
+
+            // Volume pulsante sincronizado com respiração
+            const now = audioContext.currentTime;
+            gainNode.gain.setValueAtTime(0, now);
+
+            // Ciclo de 8 segundos (4 fases de 2s cada)
+            setInterval(() => {
+                if (!isBreathing) return;
+                const time = audioContext.currentTime;
+
+                // Inspiração (crescente)
+                gainNode.gain.linearRampToValueAtTime(0.3, time + 2);
+                // Segura (mantém)
+                gainNode.gain.setValueAtTime(0.3, time + 2);
+                gainNode.gain.linearRampToValueAtTime(0.3, time + 4);
+                // Expiração (decrescente)
+                gainNode.gain.linearRampToValueAtTime(0, time + 6);
+                // Pausa (silêncio)
+                gainNode.gain.setValueAtTime(0, time + 6);
+                gainNode.gain.linearRampToValueAtTime(0, time + 8);
+            }, 8000);
+
+            oscillator.start();
+        }
+
+        function stopBreathingSound() {
+            isBreathing = false;
+            if (oscillator) {
+                oscillator.stop();
+                oscillator = null;
+            }
+        }
+
+        // Som de celebração simples
+        function playCelebrationSound() {
+            if (!audioContext) {
+                audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            }
+
+            const osc = audioContext.createOscillator();
+            const gain = audioContext.createGain();
+
+            osc.connect(gain);
+            gain.connect(audioContext.destination);
+
+            // Arpeggio alegre
+            const now = audioContext.currentTime;
+            osc.frequency.setValueAtTime(523.25, now); // C5
+            osc.frequency.setValueAtTime(659.25, now + 0.1); // E5
+            osc.frequency.setValueAtTime(783.99, now + 0.2); // G5
+            osc.frequency.setValueAtTime(1046.50, now + 0.3); // C6
+
+            gain.gain.setValueAtTime(0.3, now);
+            gain.gain.exponentialRampToValueAtTime(0.01, now + 0.5);
+
+            osc.start(now);
+            osc.stop(now + 0.5);
+        }
+    </script>
+</body>
+</html>
